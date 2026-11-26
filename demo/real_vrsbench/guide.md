@@ -3,6 +3,38 @@
 Upload each photo in the **Optical** slot and ask its questions exactly
 as written. *Gate* marks answers below 0.45, which the system withholds.
 
+## Answered: 18 of 28 questions
+
+These are the questions the system answers correctly and does not
+withhold (M1 right, confidence at or above the 0.45 gate). Ask these in a
+demo. The 10 not listed are wrong (9) or withheld by the gate (1:
+"Which ship is the right-most?" on 10097, right but at 0.40).
+
+Only `08281_0000.png` is in this folder. The other seven photos are
+VRSBench validation images; their answers are pre-computed, so upload the
+exact files from VRSBench `Images_val/` for them to match.
+
+| Photo | Question | Answer |
+|---|---|---|
+| 08281_0000.png | How many bridges are visible in the image? | 2 |
+| 08281_0000.png | Where is the vehicle located? | Middle-right |
+| 08281_0000.png | Is there a body of water present under the bridges? | Yes |
+| 09224_0000.png | What is the main structure visible in the image? | Train station |
+| 09224_0000.png | Are there any residential areas visible? | Yes |
+| 09224_0000.png | Is there greenery visible in the image? | Yes |
+| 09054_0000.png | What is the main feature of the image? | Baseball field |
+| 09054_0000.png | Is there a fenced area adjacent to the baseball field? | Yes |
+| 09054_0000.png | What colors are present on the baseball field? | Green, brown |
+| 10097_0000.png | How many ships are visible in the image? | 2 |
+| 10097_0000.png | What is the relative position of the smaller ship? | Bottom-right |
+| 10097_0000.png | Are both ships docked? | Yes |
+| P5789_2244.png | Is the image in color or grayscale? | Grayscale |
+| P5789_2244.png | Are there any buildings visible in the image? | Yes |
+| P2701_0041.png | Is there a storage tank in the bottom-left part of the image? | Yes |
+| P2701_0041.png | Are all storage tanks approximately the same size? | Yes |
+| P1390_0083.png | Is the terrain around the runway paved or unpaved? | Unpaved |
+| P2645_0002.png | Are there skylights on the building's roof? | Yes |
+
 ## 09224_0000.png  ·  M1 right on 3 of 3
 
 | Question | True answer | M1 | Confidence | |
