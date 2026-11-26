@@ -1,0 +1,44 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><title>SatQuery run run-20260923T050404-06fe7e</title>
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<style>
+:root{--ink:#0f1613;--ink2:#4a5551;--rule:#d3dad7;--nir:#c4342a;--warn:#a1740f;--paper:#f3f5f4}
+*{box-sizing:border-box}body{margin:0;padding:32px;background:var(--paper);color:var(--ink);font:14px/1.5 "IBM Plex Sans",system-ui,sans-serif}
+main{max-width:1000px;margin:0 auto;background:#fff;padding:40px;border:1px solid var(--rule)}
+h1{font:800 40px/1 "Bricolage Grotesque",system-ui,sans-serif;letter-spacing:-.03em;margin:0 0 6px}
+h2{font:600 11px/1 system-ui,sans-serif;letter-spacing:.08em;text-transform:uppercase;color:var(--ink2);margin:28px 0 8px;border-top:1px solid var(--ink);padding-top:10px}
+.m,code{font-family:"IBM Plex Mono",ui-monospace,monospace;font-variant-numeric:tabular-nums}
+table{width:100%;border-collapse:collapse;font-size:12.5px}td,th{border-bottom:1px solid var(--rule);padding:6px 8px 6px 0;text-align:left;vertical-align:top}
+th{font-weight:600;font-size:11px;color:var(--ink2);text-transform:uppercase;letter-spacing:.06em}
+.gated{color:var(--ink2)}.fail td{color:var(--nir)}.warn{color:var(--warn);font-size:12px}.s{color:var(--ink2);font-size:11.5px}
+.answer{font-size:18px;line-height:1.45;border-left:3px solid var(--ink);padding:4px 0 4px 14px}
+.refused{border-color:var(--nir)}.abstained{border-color:var(--warn)}
+.meta{color:var(--ink2);font-size:12px}ul{padding-left:18px}li{margin:4px 0}
+</style></head><body><main>
+<p class="meta m">SatQuery AI · run report · run-20260923T050404-06fe7e · 2026-09-23 05:04Z</p>
+<h1>Answered</h1>
+<p class="meta m">engine classical · version 0.4.0 · 71.0 ms</p>
+<h2>Query</h2><p>Highlight the water body</p>
+<h2>Answer</h2><p class="answer ">2 regions matched, covering 48948962480.00 ha. The largest is centred at 2338720.0000 N 302050.0000 E and covers 31228198848.00 ha.</p>
+<p class="m">confidence 0.970 · task grounding · tools grounding</p>
+<h2>Evidence — 1 of 1 records passed the gate at 0.45</h2>
+<table><thead><tr><th>Claim</th><th>Value</th><th>Confidence</th><th>Modality</th><th>Source</th><th>ha</th><th>Method</th></tr></thead><tbody><tr class="">
+    <td>water regions located</td>
+    <td class="m">2 regions</td>
+    <td class="m">0.970 pass</td>
+    <td>optical</td><td class="m">adapter_B_grounding@0.1.0</td>
+    <td class="m">48948962480.00</td>
+    <td>NDWI = (green - nir) / (green + nir)<div class="s">upper threshold 0.1851 of a 3-class Otsu split · 2 regions above 12 px · path: classical</div></td></tr></tbody></table>
+<p class="meta">GeoJSON: 2 feature(s) in EPSG:4326.</p>
+<h2>Inputs</h2><table><thead><tr><th>Role</th><th>File</th><th>Sensor</th><th>CRS</th><th>Bands</th><th>GSD</th><th>Size</th><th>Acquired</th><th>Georef.</th></tr></thead><tbody><tr><td>optical</td><td class="m">source.tif</td><td>optical</td>
+    <td class="m">EPSG:32644</td><td class="m">4 · red, green, blue, nir</td><td class="m">1113200 m</td>
+    <td class="m">128×128</td><td class="m">—</td><td>yes</td></tr><tr><td>sar</td><td class="m">kharagpur_sar.tif</td><td>Sentinel-1 GRD (synthetic)</td>
+    <td class="m">EPSG:4326</td><td class="m">2 · vv, vh</td><td class="m">39.14 m</td>
+    <td class="m">512×512</td><td class="m">2024-01-15 05:42Z</td><td>yes</td></tr><tr><td>t1</td><td class="m">kharagpur_optical.tif</td><td>Sentinel-2 (synthetic)</td>
+    <td class="m">EPSG:4326</td><td class="m">4 · red, green, blue, nir</td><td class="m">39.14 m</td>
+    <td class="m">512×512</td><td class="m">2022-01-18 05:41Z</td><td>yes</td></tr><tr><td>t2</td><td class="m">kharagpur_optical.tif</td><td>Sentinel-2 (synthetic)</td>
+    <td class="m">EPSG:4326</td><td class="m">4 · red, green, blue, nir</td><td class="m">39.14 m</td>
+    <td class="m">512×512</td><td class="m">2024-01-15 05:42Z</td><td>yes</td></tr></tbody></table>
+<h2>Parameters</h2><p class="m">threshold=0.45</p>
+<h2>Execution trace</h2><table><tbody><tr class=""><td>✓</td><td>Input validated</td><td class="m">4 raster(s) · bi_temporal</td><td class="m">0.1 ms</td></tr><tr class=""><td>✓</td><td>Task identified</td><td class="m">grounding · matched /highlight/</td><td class="m">0.1 ms</td></tr><tr class=""><td>✓</td><td>Compatibility check</td><td class="m">bi_temporal satisfies grounding</td><td class="m">0.1 ms</td></tr><tr class=""><td>✓</td><td>Tool selected</td><td class="m">grounding (adapter_B_grounding)</td><td class="m">0.1 ms</td></tr><tr class=""><td>✓</td><td>Parameters</td><td class="m">threshold=0.45</td><td class="m">0.1 ms</td></tr><tr class=""><td>✓</td><td>Co-registration checked</td><td class="m">t1/t2 · offset 0.00 px (tolerance 2 px)</td><td class="m">37.1 ms</td></tr><tr class=""><td>✓</td><td>Executed grounding</td><td class="m">1 evidence item(s) · path classical</td><td class="m">70.8 ms</td></tr><tr class=""><td>✓</td><td>Confidence</td><td class="m">0.97 · 1/1 items passed the gate</td><td class="m">70.8 ms</td></tr><tr class=""><td>✓</td><td>Evidence returned</td><td class="m">2 georeferenced feature(s) · EPSG:4326</td><td class="m">70.8 ms</td></tr></tbody></table>
+<h2>What this cannot establish</h2><ul><li>No learned model served this run. Every value comes from the classical measurement path (spectral indices, backscatter thresholds, change vectors); the RS-adapted model (M1) is not yet serving.</li><li>Hectares for EPSG:4326 rasters use 111,320 m per degree — adequate to state a resolution, not to survey with.</li><li>Confidence is a separation measure on the thresholded index, penalised per recorded conflict. It is not yet calibrated: expected calibration error needs at least 200 labelled predictions and has not been reported.</li></ul>
+</main></body></html>

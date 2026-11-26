@@ -1,0 +1,138 @@
+IDEA TITLE
+==========
+
+SatQuery AI: Agentic Vision-Language Assistant for Optical, SAR and Bi-Temporal Satellite Imagery
+
+
+IDEA DESCRIPTION
+================
+
+1. The problem
+
+Satellite imagery can answer questions about crops, floods, reservoirs, forests and urban growth, but getting an answer out of it still takes a specialist. The user has to know which software to open, which model suits the task, what the sensor measures and which parameters to set. Most remote-sensing AI tools do one fixed job, such as land-cover classification or object detection, and leave the rest of that knowledge to the user.
+
+Many real questions also need more than one image. Change over time needs two dates of the same place. Monsoon cloud hides the ground from optical sensors, while synthetic aperture radar (SAR) sees through cloud and at night but records surface structure and roughness instead of colour. A general-purpose vision-language model handles neither case well. It was trained on ordinary photographs, it reads a SAR image as a grey photo, and it will state a number it never measured.
+
+PS26167 asks for an assistant that accepts single images, optical-SAR pairs and bi-temporal pairs, takes a plain-language question, picks and runs the right specialist models, and returns an answer backed by visual evidence, a confidence value and an auditable execution trace. SatQuery AI is our answer to that statement, and a working version of it exists today.
+
+
+2. What SatQuery AI does
+
+SatQuery AI is a web workstation with an agentic backend. A user uploads one or two GeoTIFF images (PNG and JPEG are accepted only for the benchmark datasets) and types a question such as "What changed between these two dates, and where did the change occur?" or "Use the optical and SAR images together to identify built-up and water-covered regions." The system then:
+
+(a) classifies the question into a task: single-image VQA, text-guided grounding, change analysis or cross-modal analysis;
+(b) checks the inputs: how many images were supplied, whether their modality matches what the task needs, their format and metadata, and for a pair, whether the two images share a shape and coordinate reference system and how far apart they sit (phase correlation measures the offset to sub-pixel level);
+(c) selects one or more tools from a fixed registry whose declared inputs match the task and the validated images;
+(d) runs them with only the parameters the registry permits;
+(e) merges their outputs into one set of evidence records, estimates confidence, and writes the answer from that evidence;
+(f) returns the answer with a mask or boxes on the map, the confidence, the full execution trace and a downloadable report.
+
+If the inputs cannot support the question, the system refuses before running any model and says which check failed. The standard example is asking "what changed?" with one optical and one SAR image. Two different sensors carry no before-and-after information, so the change tool is never invoked and the trace records the failed check. A system that runs a change model anyway returns a confident answer about differences that are only sensor differences. A small misalignment between a pair lowers confidence; a large one invalidates the answer.
+
+
+3. The agentic controller and tool registry
+
+ISRO names agentic orchestration as the novelty of this problem, and it is scored only through the observable trace. We built the controller as deterministic Python over a predefined registry instead of a free-form LLM agent. Each registry entry declares the tasks it serves, the modalities it accepts, its inputs, its outputs and the adapter it uses. The router matches the classified task and the validated inputs against that table, so it can select only tools that exist and set only parameters that are listed. The same request always produces the same plan. Every run is stored and can be replayed: "satquery replay RUN_ID" re-runs a stored request and compares every output field with the original.
+
+The trace for each run lists the classified task, each validation check and its result, the tools selected and the order they ran in, the parameters used, the engine behind each evidence record (the adapted model or a classical measurement), the confidence and any conflicts between sources. We do not generate chain-of-thought text, because the statement says internal reasoning is not evaluated.
+
+
+4. Specialist tools
+
+Single-image VQA. Optical questions go to M1, our remote-sensing-adapted vision-language model (section 5). M1 leads the answer for what, where and which questions. Counting and area questions are led by measurement, because M1 counts poorly (0.56 on VRSBench object-quantity questions). When M1 disagrees with the measurement, the answer keeps the measured value, records the disagreement as a conflict and lowers confidence. SAR images are never passed to M1, which was trained on optical imagery; SAR questions go to the SAR tools.
+
+Text-guided grounding. We chose grounding as the second single-image task because it returns where something is, which can be checked against a reference mask, while a caption is hard to score. For "Highlight the water body referred to in the query" the tool computes spectral indices (NDWI for water, NDVI for vegetation), thresholds them with multi-level Otsu and extracts regions with run-based connected components. The output is a mask, bounding boxes, GeoJSON polygons and areas in hectares. Where the indices cannot separate two classes, the answer says so. Bare soil and built-up land share an NDVI range, for example, and the answer notes that SAR backscatter separates them.
+
+Change analysis. The two dates are checked for alignment and then compared with change vector analysis across spectral bands and indices. The tool reports whether anything changed, where, how much area changed, and which way the indices moved: vegetation lost inside a changed region is consistent with construction, and vegetation gained is consistent with regrowth. "Has the built-up area increased, decreased or remained unchanged?" is answered from the built-up share measured on each date. The output includes a change map and polygons.
+
+Optical-SAR analysis. SAR is processed on its own terms. A Lee filter removes speckle, and classes come from backscatter: calm water is very dark, vegetation mid-grey, and buildings very bright because walls and ground form corner reflectors. Optical and SAR are analysed separately and combined by late fusion. Where they agree, confidence rises. Where cloud hides the optical view, SAR fills the gap. Where they disagree, the answer says so and confidence drops. On our built-in west Hyderabad pair from the August 2024 monsoon, the answer reports the built-up area SAR found under cloud that the optical pass three days earlier could not see, and the fused layer shows where it is. We chose late fusion first because it keeps each sensor's evidence separate, which is what an ablation of optical-only, SAR-only and fused results needs.
+
+
+5. Remote-sensing adaptation (M1)
+
+The statement disqualifies a generic model without remote-sensing adaptation. M1 is a QLoRA adapter on Qwen2-VL-7B-Instruct, trained on VRSBench. The base model stays frozen and loads in 4 bit, so it runs on a GPU with about 6 GB of memory. We trained in two stages to see whether more data kept helping:
+
+  zero-shot base model                  0.5270
+  stage 1, 4,000 training samples       0.6305
+  stage 2, 12,000 training samples      0.6600  (shipped)
+
+That is a gain of 13.3 points on 2,000 held-out VRSBench VQA items, measured with the same script and prompt for both models. A paired McNemar test gives p = 1.2e-35. We used VRSBench's published train and test split and counted the image overlap between them: 0 shared images across 20,264 training and 9,350 evaluation images.
+
+M1 serves in two modes. On a machine with a CUDA GPU it runs live. On any other machine, including a 4 GB laptop, it serves answers that the same live code produced earlier on Kaggle for known images and questions, and the interface marks those answers as pre-computed. When M1 cannot answer (no GPU, an unknown image, or a SAR input), the classical specialist answers, the result says "engine: classical", and the trace says why.
+
+The design is one frozen base with several small adapters. Adapters for grounding (M2), change (M3, a Siamese encoder with a difference head) and a separate SAR encoder for fusion (M4, trained on Sentinel-1 data from BigEarthNet.txt) plug into the same runtime through a common claims contract, in process or over HTTP. Their outputs join as evidence after the classical measurement. If a model runtime is down or slow, the classical result still serves and the trace records it.
+
+
+6. Evidence-gated answers
+
+Our core rule is that vision models produce the facts and the language layer only phrases them. The answer function receives an EvidenceSet and never the raster, so it cannot state a number that no measurement produced. The function's type signature enforces this and a test asserts it. Every number in an answer traces to the evidence record behind it, and the interface can show the sentence next to that record.
+
+
+7. Confidence and abstention
+
+Confidence values are calibrated against ground truth. Across 216 judged records over 36 scenes, the expected calibration error is 0.0508, so a stated 0.9 means about 90% of such answers are right. When confidence falls below a threshold the system abstains, and the user can raise the threshold and watch it abstain. Calibration found one weakness, which we report instead of tuning away: change detection states 0.97 confidence and is right 0.78 of the time. The results page marks it as overconfident.
+
+
+8. Geospatial correctness
+
+Uploaded imagery in UTM (EPSG:326xx and 327xx), the form in which Cartosat and Sentinel-2 products are delivered, is converted to WGS84 for every position, box and GeoJSON vertex, and areas are measured in metres. Web Mercator (EPSG:3857) is converted too, with areas corrected for its stretch at higher latitudes, and areas on geographic (EPSG:4326) imagery account for latitude. A projection we cannot handle falls back to pixel space with a stated reason. Rasters larger than a set size (2048 px on a side by default) are block-averaged, and the result says so.
+
+
+9. Interface
+
+The workstation is a React application with the query bar at the top, a map view with overlays for masks, boxes and change maps, and a three.js view that stacks the optical, SAR and fused layers so a user can pull them apart and compare them. Side panels show the answer, confidence, evidence records and execution trace. Users can upload their own GeoTIFFs or pick from a gallery of sample scenes. A start dialog explains what each input configuration supports, and an empty or malformed request gets a message saying which field is wrong. Each run exports a report with the answer, evidence, trace and GeoJSON.
+
+
+10. What we have measured
+
+The built-in demo scenes are real: 512 x 512 px, 10 m crops of west Hyderabad (Kokapet, Gandipet and Osman Sagar, and the Outer Ring Road), stored as the missions ship them. They are Sentinel-2 L2A images (10 August 2024 under monsoon cloud; 19 May 2018 and 28 March 2025 for change) and a Sentinel-1 RTC image (13 August 2024), and they load through the same reader as an upload. They have no pixel-level ground truth, so accuracy is scored on a generated scene with a known answer key, with a cloud deck placed over the built-up cluster so that optical and SAR disagree. On that scene:
+
+  water grounding                    IoU 1.0000
+  vegetation grounding               IoU 0.9958
+  SAR built-up detection             F1  0.9317
+  bi-temporal change                 F1  0.7698
+  stress suite (bad inputs)          16 of 16 cases behave as expected
+  cross-modal query, 512 px scene    p95 latency 185 ms
+
+These synthetic scores show that the pipeline measures correctly when the answer is known. They are not benchmark results, and we label them as such. The benchmark result we claim is the VRSBench VQA figure for M1. We do not yet claim RSVQA or CDVQA scores. We also do not publish router accuracy measured on the queries the routing rules were written from; a held-out query set written without sight of the rules is being prepared for that.
+
+
+11. Deployment
+
+SatQuery AI is a pip-installable Python package. A FastAPI server serves the interface and the API from one origin, and a Docker Compose setup runs the whole system offline once built, so the demo does not depend on venue Wi-Fi. A 73-check self-test runs in about 5 seconds. For evaluators there is a batch mode: a JSON or JSON Lines manifest goes in, and results.jsonl plus GeoJSON come out, with no network needed. For online use, the API and interface run on a free CPU host and the M1 runtime runs on a GPU that starts only when a request needs it.
+
+
+12. Technology
+
+Backend: Python 3.11, FastAPI, NumPy-based raster processing with no GDAL dependency. Models: Qwen2-VL-7B-Instruct base with a QLoRA adapter (PyTorch, PEFT), trained on Kaggle GPUs. Frontend: React 19, Vite, Tailwind CSS, three.js, geotiff.js. Packaging: Docker Compose for offline use, with an optional on-demand GPU runtime for live inference.
+
+
+13. Plan to the finale
+
+- Train the M2 grounding and M3 change adapters on the same base, and the M4 SAR encoder on BigEarthNet.txt Sentinel-1 and Sentinel-2 pairs, with train and test split by geography so that neighbouring tiles cannot leak between them.
+- Add loaders and scoring for the RSVQA and CDVQA test splits.
+- Run the optical-only, SAR-only and fused ablation and publish all three results.
+- Score the router on the held-out query set.
+- Recalibrate change-detection confidence to remove the overconfidence found above.
+- Test on Cartosat-2S and RISAT inputs as soon as sample products are available, since the ISRO/SAC evaluation set uses them.
+
+
+14. Users and impact
+
+A district agriculture officer can ask how much of an area is under crop. A disaster response team can map flood water from SAR on the day of a storm, when cloud blocks optical sensors. An urban planner can measure new construction between two dates, and forest and water-resource departments can track canopy loss and reservoir extent. These users know their question but not the processing chain behind it. SatQuery AI gives them an answer together with its evidence, its confidence and a record of which tools produced it, which is what an analyst needs before acting on a figure or reporting it. It runs offline on modest hardware and refuses questions the data cannot answer, so a government office can use it without a cloud dependency and without the risk of invented numbers.
+
+
+ABSTRACT / SUMMARY
+==================
+
+SatQuery AI is an agentic vision-language assistant that lets a non-expert ask plain-language questions about satellite imagery and get answers backed by measured evidence. It addresses PS26167 from ISRO and handles the three input configurations the statement defines: a single optical or SAR image, a co-registered optical-SAR pair, and a bi-temporal pair of the same area, in GeoTIFF or TIFF (PNG and JPEG for benchmark datasets only).
+
+When a user uploads imagery and asks a question, a deterministic controller classifies the question into a task (single-image VQA, text-guided grounding, change analysis or cross-modal analysis), checks the inputs (count, modality, format, metadata, coordinate system, and alignment of a pair), selects tools from a predefined registry, runs them with only permitted parameters, and merges their outputs into evidence records. The answer is written from those records alone: the language layer never sees the raster, so it cannot state a number that no measurement produced. Each result comes with a mask or boxes on the map, a calibrated confidence value, a full execution trace naming the task, tools, parameters and engine behind each fact, and a downloadable report with GeoJSON. If the inputs cannot support the question, for example "what changed?" asked of an optical and a SAR image, the system refuses before running any model and names the failed check.
+
+The specialist tools cover every mandatory capability. Single-image VQA uses M1, a QLoRA adapter on Qwen2-VL-7B-Instruct trained on VRSBench, which raised accuracy from 0.5270 zero-shot to 0.6600 on 2,000 held-out VRSBench items (paired McNemar p = 1.2e-35, zero image overlap between training and evaluation sets). This is the remote-sensing adaptation the statement makes compulsory. Counting and area questions are led by measurement, and disagreements between M1 and measurement are recorded as conflicts that lower confidence. Text-guided grounding uses spectral indices, multi-level Otsu thresholding and connected components to return masks, boxes and areas. Change analysis checks the alignment of the two dates, applies change vector analysis, and reports what changed, where, by how much and in which direction. Optical-SAR analysis filters SAR speckle, classifies backscatter, and fuses the two sensors late, so each sensor's evidence stays visible. On real Sentinel-1 and Sentinel-2 scenes of west Hyderabad during the 2024 monsoon, it reports built-up area that SAR detected beneath cloud the optical image could not see through.
+
+On a generated scene with a known answer key, water grounding reaches IoU 1.0000, vegetation grounding 0.9958, SAR built-up detection F1 0.9317 and change detection F1 0.7698. Expected calibration error is 0.0508 over 216 judged records, all 16 bad-input stress cases behave as expected, and a cross-modal query on a 512 px scene completes with 185 ms p95 latency. We report the one weakness calibration found (change detection is overconfident, stating 0.97 while right 0.78 of the time) and label synthetic scores as distinct from benchmark results.
+
+The system is a Python package with a FastAPI backend and a React and three.js workstation that stacks optical, SAR and fused layers for comparison. It runs fully offline in Docker, includes a 73-check self-test and a batch mode for evaluators, and can replay any stored run to confirm identical results. The model design is one frozen base with small adapters; grounding, change and SAR-encoder adapters trained on BigEarthNet.txt plug into the same runtime and join as evidence. Before the finale we will train those adapters, add RSVQA and CDVQA scoring, publish the optical, SAR and fused ablation, and test on Cartosat-2S and RISAT inputs.
+
+Intended users include agriculture, disaster response, urban planning, forest and water-resource departments, who know their question but not the processing chain. SatQuery AI gives them an answer they can check, with its evidence and a record of how it was produced.

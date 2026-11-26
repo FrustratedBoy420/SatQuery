@@ -1,0 +1,191 @@
+{
+  "results": [
+    {
+      "ok": true,
+      "n": "landing loads",
+      "d": "HTTP 200"
+    },
+    {
+      "ok": true,
+      "n": "title",
+      "d": "SatQuery AI — ask the imagery"
+    },
+    {
+      "ok": true,
+      "n": "disclosure permanent",
+      "d": "Disclosure\n\nBuilt-in scenes are synthetic: generated pixels "
+    },
+    {
+      "ok": true,
+      "n": "engine badge",
+      "d": "API 0.4.0"
+    },
+    {
+      "ok": true,
+      "n": "hero telemetry measured",
+      "d": "Scene centre 23.41°N 85.33°E Acquired 2024-01-15 Built-up σ⁰ -1.2 dB Seen through cloud 14"
+    },
+    {
+      "ok": true,
+      "n": "hero globe renders",
+      "d": "From raw imagery to answers you can check"
+    },
+    {
+      "ok": true,
+      "n": "ask cards deep-link into the workstation",
+      "d": "4 cards"
+    },
+    {
+      "ok": true,
+      "n": "pipeline steps",
+      "d": "06 Answer"
+    },
+    {
+      "ok": true,
+      "n": "refusal replay",
+      "d": "compatibility failed, remedy shown"
+    },
+    {
+      "ok": true,
+      "n": "numbers band",
+      "d": "XX.X pending + measured values"
+    },
+    {
+      "ok": true,
+      "n": "nav → workstation",
+      "d": "http://127.0.0.1:8000/workstation"
+    },
+    {
+      "ok": true,
+      "n": "metadata shown for every raster",
+      "d": "CRS · bands · GSD · sensor · acquired"
+    },
+    {
+      "ok": true,
+      "n": "RQ-4 answers with evidence",
+      "d": "SAR detects 6 built-up areas totalling 2574.9 ha. Cloud obscures 6.0% of the optical scene"
+    },
+    {
+      "ok": true,
+      "n": "trace populated",
+      "d": "9 steps"
+    },
+    {
+      "ok": true,
+      "n": "evidence drawn on the plate",
+      "d": "7 boxes"
+    },
+    {
+      "ok": true,
+      "n": "refusal visible, no model invoked",
+      "d": "2 failed steps, nothing executed"
+    },
+    {
+      "ok": true,
+      "n": "remedy loads T1/T2 and re-asks",
+      "d": "10 changed regions were detected between the two dates, covering 1663.11 ha. Vegetation lo"
+    },
+    {
+      "ok": true,
+      "n": "abstention visible and distinct",
+      "d": "abstained"
+    },
+    {
+      "ok": true,
+      "n": "command palette runs RQ-2",
+      "d": "2 regions matched, covering 880.73 ha. The largest is centred at 23.3903 N 85.28"
+    },
+    {
+      "ok": true,
+      "n": "GeoJSON downloads",
+      "d": "2 features, EPSG:4326"
+    },
+    {
+      "ok": true,
+      "n": "stack view renders WebGL",
+      "d": "854x638"
+    },
+    {
+      "ok": true,
+      "n": "compare view",
+      "d": "optical ↔ SAR"
+    },
+    {
+      "ok": true,
+      "n": "upload a real GeoTIFF (UTM) as optical",
+      "d": "Centre"
+    },
+    {
+      "ok": true,
+      "n": "uploaded file routes like a built-in",
+      "d": "2 regions matched, covering 3.95 ha. The largest is centred at 21.1390 N 79.0938 E and cov"
+    },
+    {
+      "ok": true,
+      "n": "report view",
+      "d": "/report/run-20260923T072026-c11859"
+    },
+    {
+      "ok": true,
+      "n": "report downloads and stands alone",
+      "d": "6 kB, no external refs"
+    },
+    {
+      "ok": true,
+      "n": "report deep link survives refresh",
+      "d": "ok"
+    },
+    {
+      "ok": true,
+      "n": "data & models",
+      "d": "5 datasets · 7 models · serving now: M1 adapted · pre-computed answers for known images · adapter packs 1/4"
+    },
+    {
+      "ok": true,
+      "n": "results (deep link)",
+      "d": "capability = 0.50 x mean_f1 + 0.25 x router_accuracy + 0.25 x cross_modal_recove"
+    },
+    {
+      "ok": true,
+      "n": "unknown route shows 404 page",
+      "d": "ok"
+    },
+    {
+      "ok": true,
+      "n": "reduced motion: landing and workstation work",
+      "d": "instant transitions, answer via deep link"
+    },
+    {
+      "ok": true,
+      "n": "no WebGL: stack degrades to 2D",
+      "d": "2D panels"
+    },
+    {
+      "ok": true,
+      "n": "phone width: / has no horizontal scroll",
+      "d": "516 ≤ 516"
+    },
+    {
+      "ok": true,
+      "n": "phone width: /workstation has no horizontal scroll",
+      "d": "422 ≤ 422"
+    },
+    {
+      "ok": true,
+      "n": "phone width: /results has no horizontal scroll",
+      "d": "516 ≤ 516"
+    },
+    {
+      "ok": true,
+      "n": "no console errors",
+      "d": ""
+    },
+    {
+      "ok": true,
+      "n": "no uncaught exceptions",
+      "d": ""
+    }
+  ],
+  "consoleErrors": [],
+  "pageErrors": []
+}
