@@ -282,7 +282,7 @@ export default function Workstation() {
       </div>
 
       <aside className={cn(card, 'lg:row-start-3 lg:min-h-0 lg:overflow-hidden')} aria-label="Inputs">
-        <InputsPanel inputs={s.inputs} loading={s.loading} errors={errors} onFile={onFile} onRemove={onRemove} onDemo={loadDemo} onScenario={scenario} onSample={onSample}
+        <InputsPanel inputs={s.inputs} loading={s.loading} errors={errors} onFile={onFile} onRemove={onRemove} onDemo={loadDemo} onScenario={scenario} onSample={onSample} onAsk={run}
           reading={s.replaying && result ? result.manifest.rasters.map((r) => r.role).filter((r): r is Role => !!r && (ROLES as string[]).includes(r)) : []} />
       </aside>
 

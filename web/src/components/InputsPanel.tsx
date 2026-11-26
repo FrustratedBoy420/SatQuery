@@ -125,10 +125,12 @@ function Slot({ role, r, loading, error, onFile, onRemove, reading }: {
   )
 }
 
-export default function InputsPanel({ inputs, loading, errors, onFile, onRemove, onDemo, onScenario, onSample, reading = [] }: {
+export default function InputsPanel({ inputs, loading, errors, onFile, onRemove, onDemo, onScenario, onSample, onAsk, reading = [] }: {
   onScenario: (s: Scenario) => void
   /** a bundled real photo: loaded into Optical with a suggested question */
   onSample: (s: Sample) => void
+  /** run a question against the loaded inputs (a verified question of the picked photo) */
+  onAsk?: (q: string) => void
   /** roles the replaying run read — their slots light while the trace lands */
   reading?: Role[]
   inputs: Partial<Record<Role, LoadedRaster>>
@@ -140,6 +142,10 @@ export default function InputsPanel({ inputs, loading, errors, onFile, onRemove,
 }) {
   const pairs: [Role, Role, string][] = [['optical', 'sar', 'Optical ↔ SAR'], ['t1', 't2', 'T1 ↔ T2']]
   const own = useRef<HTMLInputElement>(null)
+  // The photo last picked from the gallery, while it is still the optical
+  // input: its verified questions are listed under the grid to click.
+  const [picked, setPicked] = useState<Sample | null>(null)
+  const shown = picked && !loading.optical && inputs.optical?.summary.source === picked.file ? picked : null
   return (
     <div className="scroll-thin flex h-full min-h-0 flex-col overflow-y-auto">
       {/* First on purpose: bring your own imagery, or a real photo already staged
@@ -154,14 +160,33 @@ export default function InputsPanel({ inputs, loading, errors, onFile, onRemove,
         <ul className="mt-2 grid grid-cols-4 gap-1.5">
           {SAMPLES.map((sm) => (
             <li key={sm.file}>
-              <button type="button" data-testid={`sample-${sm.file.replace('.png', '')}`} onClick={() => onSample(sm)} title={`${sm.title} — ${sm.question}`}
+              <button type="button" data-testid={`sample-${sm.file.replace('.png', '')}`} onClick={() => { setPicked(sm); onSample(sm) }} title={`${sm.title} — ${sm.verified.length} verified question(s)`}
                 className="group block w-full text-left">
-                <img src={thumbUrl(sm)} alt={sm.title} loading="lazy" className="aspect-square w-full border border-rule object-cover group-hover:border-accent" />
-                <span className="mono mt-0.5 block truncate text-[9.5px] leading-tight text-ink-2 group-hover:text-ink">{sm.title}</span>
+                <span className="relative block">
+                  <img src={thumbUrl(sm)} alt={sm.title} loading="lazy" className={cn('aspect-square w-full border object-cover group-hover:border-accent', shown?.file === sm.file ? 'border-2 border-accent' : 'border-rule')} />
+                  <span className="mono absolute right-0 top-0 bg-accent px-1 text-[9.5px] font-semibold leading-[14px] text-surface" aria-label={`${sm.verified.length} verified questions`}>{sm.verified.length}✓</span>
+                </span>
+                <span className={cn('mono mt-0.5 block truncate text-[9.5px] leading-tight group-hover:text-ink', shown?.file === sm.file ? 'font-semibold text-ink' : 'text-ink-2')}>{sm.title}</span>
               </button>
             </li>
           ))}
         </ul>
+        {shown && (
+          <div className="mt-2.5 border-2 border-accent bg-surface px-2.5 py-2" data-testid="verified-questions">
+            <p className="text-[11.5px] font-semibold text-ink">Ask these: {shown.title}</p>
+            <p className="mono text-[9.5px] leading-snug text-ink-3">M1 answers each correctly (checked against ground truth). Click to ask.</p>
+            <ul className="mt-1.5 space-y-1">
+              {shown.verified.map((q) => (
+                <li key={q}>
+                  <button type="button" onClick={() => onAsk?.(q)} disabled={!onAsk}
+                    className="flex w-full items-start gap-1.5 bg-accent-bg px-1.5 py-1 text-left text-[12px] leading-snug text-ink hover:bg-accent hover:text-surface">
+                    <span aria-hidden className="font-semibold">✓</span><span>{q}</span>
+                  </button>
+                </li>
+              ))}
+            </ul>
+          </div>
+        )}
         <button type="button" data-testid="upload-own" onClick={() => own.current?.click()}
           className="mt-2.5 flex w-full items-center justify-center gap-2 border-2 border-accent bg-surface px-3 py-1.5 text-[12.5px] font-semibold text-accent hover:bg-accent hover:text-surface">
           <span aria-hidden>⇪</span> Upload your own image…
