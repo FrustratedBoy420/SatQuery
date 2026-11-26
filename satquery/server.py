@@ -181,7 +181,10 @@ def m1_questions_for(optical: str, rasters: RasterStore, runtime: Any,
     if raster is None:
         return {"mode": mode, "questions": [], "note": "No optical image."}
     key = rt.image_key(rt.raster_rgb_u8(raster))
-    qs = [{"question": q["question"], "withheld": q["confidence"] < gate}
+    # `correct`: M1's answer matched the ground truth (scored offline with the
+    # evaluation's exact-match rule); None when the question has no truth.
+    qs = [{"question": q["question"], "withheld": q["confidence"] < gate,
+           "correct": q.get("correct")}
           for q in runtime.questions_for(M1_ADAPTER, key)]
     note = (f"{len(qs)} question(s) pre-computed for this image." if qs else
             "No M1 answers are on file for this image; the classical path "

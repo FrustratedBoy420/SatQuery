@@ -1059,7 +1059,8 @@ def _():
     sc = scenes.build(size=96, seed=5)
     opt = sc.optical(5)
     store = RasterStore(tempfile.mkdtemp())
-    rows = [{"image_key": _key_for(opt), "question": "Is there a road?", "answer": "Yes", "confidence": 0.9},
+    rows = [{"image_key": _key_for(opt), "question": "Is there a road?", "answer": "Yes", "confidence": 0.9,
+             "truth": "yes", "correct": True},
             {"image_key": _key_for(opt), "question": "What type of area?", "answer": "Space", "confidence": 0.2},
             {"image_key": "another-image", "question": "Unrelated?", "answer": "x", "confidence": 0.9}]
     with _m1_pack(rows) as rt:
@@ -1070,6 +1071,9 @@ def _():
     ok(set(qs) == {"Is there a road?", "What type of area?"},
        f"offered questions for another image, or missed some: {sorted(qs)}")
     ok(qs["What type of area?"] and not qs["Is there a road?"], "the gate is not marked")
+    verdict = {q["question"]: q.get("correct") for q in out["questions"]}
+    ok(verdict == {"Is there a road?": True, "What type of area?": None},
+       f"the ground-truth verdict is not passed through: {verdict}")
     ok("answer" not in json.dumps(out["questions"]).lower().replace("answers", ""),
        "the suggestions leak M1's answers")
 

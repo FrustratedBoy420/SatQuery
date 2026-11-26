@@ -354,13 +354,16 @@ class InProcessRuntime:
         """The questions this runtime already holds M1 answers for, on one image.
 
         Questions and confidences only — never the answers. The list is a
-        prompt for the presenter, not a preview of the result.
+        prompt for the presenter, not a preview of the result. `correct` is
+        True/False where the row was scored against a ground-truth answer
+        (VRSBench photos), None where no truth exists.
         """
         seen: dict[str, dict[str, Any]] = {}
         for (k, _), row in self._cache.get(adapter, {}).items():
             if k == key:
                 seen.setdefault(row["question"], {"question": row["question"],
-                                                  "confidence": float(row.get("confidence", 0.0))})
+                                                  "confidence": float(row.get("confidence", 0.0)),
+                                                  "correct": row.get("correct")})
         return sorted(seen.values(), key=lambda q: -q["confidence"])
 
     def not_serving_reason(self, adapter: str) -> str:

@@ -223,12 +223,22 @@ export default function Workstation() {
   // Questions M1 can already answer on this exact image come first. Without
   // them, a presenter with a real photo had to type questions from a sheet,
   // word for word, to reach the model at all.
+  // Where a question has a ground-truth answer (VRSBench photos), mark whether
+  // M1 got it right, and list the verified-correct ones first: those are the
+  // questions a presenter can ask with confidence.
+  const m1rank = (q: { withheld: boolean; correct?: boolean | null }) =>
+    q.withheld ? 3 : q.correct === true ? 0 : q.correct == null ? 1 : 2
+  const m1meta = (q: { withheld: boolean; correct?: boolean | null }) =>
+    q.withheld ? 'M1 unsure · below the gate, will not be used'
+      : q.correct === true ? '✓ answered correctly · M1, pre-computed'
+      : q.correct === false ? '✗ M1 answers wrongly · checked against ground truth'
+      : 'answered by M1 · pre-computed'
   const groups = m1q?.questions.length
     ? [{
         heading: 'M1 has answers for this image',
-        items: m1q.questions.map((q, i) => ({
+        items: [...m1q.questions].sort((a, b) => m1rank(a) - m1rank(b)).map((q, i) => ({
           id: `m1-${i}`, label: q.question,
-          meta: q.withheld ? 'M1 unsure · below the gate, will not be used' : 'answered by M1 · pre-computed',
+          meta: m1meta(q),
           onSelect: () => run(q.question),
         })),
       }, ...exampleGroups]

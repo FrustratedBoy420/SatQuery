@@ -92,7 +92,8 @@ async function http<T>(path: string, init?: RequestInit): Promise<T> {
 
 export interface M1Questions {
   mode: string | null
-  questions: { question: string; withheld: boolean }[]
+  /** `correct`: M1 matched the ground truth; null when the question has none. */
+  questions: { question: string; withheld: boolean; correct?: boolean | null }[]
   note: string
 }
 

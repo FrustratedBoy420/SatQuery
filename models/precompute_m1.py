@@ -237,7 +237,11 @@ def produce(adapter_dir: Path | None, out: Path, sources: list[Source],
                 if via:
                     row["via"] = via
                 if truth is not None:
+                    from common import metrics
                     row["truth"] = truth
+                    # the evaluation's own rule, so the interface's "correct"
+                    # is the same verdict the measured accuracy counts
+                    row["correct"] = metrics.exact(ans, truth)
                 rows.append(row)
                 sink.write(json.dumps(row, ensure_ascii=False) + "\n")
                 mark = "" if truth is None else f"   truth {truth!r}"
