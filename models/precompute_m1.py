@@ -130,6 +130,9 @@ def vrsbench_sources(n: int, data: str | None, seed: int) -> list[Source]:
     "where is the tank?" goes to grounding, which falls back to M1 for objects
     outside its vocabulary, and that lookup must find its answer too.
     """
+    if n <= 0:      # none asked for: do not require the dataset to be present
+        return []
+
     from common import vrsbench
     from satquery.raster import read
 
