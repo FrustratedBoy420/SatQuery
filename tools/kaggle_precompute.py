@@ -90,6 +90,11 @@ except subprocess.CalledProcessError:
     sh("pip install -q 'transformers>=4.49' peft==0.19.1 bitsandbytes accelerate")
 sh("pip install -q -e . --no-deps")
 sh("pip install -q 'pydantic>=2' python-multipart uvicorn")
+# Kaggle's image ships rasterio; satquery prefers it when present, but the
+# laptop that serves these answers reads through Pillow. Answers are keyed by
+# exact pixels, so both sides must read the same way.
+sh("pip uninstall -y -q rasterio")
+sh("python -c \"import satquery.raster as r; assert not r._HAVE_RASTERIO; print('reader: Pillow')\"")
 
 images = sorted(glob.glob("inputs/images/*"))
 q = "--questions inputs/questions.txt" if Path("inputs/questions.txt").is_file() else ""
